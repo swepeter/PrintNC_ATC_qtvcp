@@ -1,0 +1,67 @@
+o<measure_tool> sub
+    o100 if [#<_task> EQ 0]
+        o100 return [0]
+    o100 endif
+
+    o110 if [#<_current_tool> LE 0]
+        (ABORT, No tool loaded in spindle (T0))
+    o110 endif
+
+    o120 if [#<_current_tool> EQ 1]
+        (ABORT, Do not measure 3D probe T1 on toolsetter — use Calibrate Probe Z)
+    o120 endif
+
+    M5
+    G21
+    G90
+    G40
+    G49
+
+    o310 if [#<_hal[qtversaprobe.searchvel]> GT 0]
+        #<search_vel> = #<_hal[qtversaprobe.searchvel]>
+    o310 else
+        #<search_vel> = #<_ini[VERSA_TOOLSETTER]SEARCH_VEL>
+    o310 endif
+
+    o320 if [#<_hal[qtversaprobe.probevel]> GT 0]
+        #<probe_vel> = #<_hal[qtversaprobe.probevel]>
+    o320 else
+        #<probe_vel> = #<_ini[VERSA_TOOLSETTER]PROBE_VEL>
+    o320 endif
+
+    o330 if [#<_hal[qtversaprobe.backoffdist]> GT 0]
+        #<backoff> = #<_hal[qtversaprobe.backoffdist]>
+    o330 else
+        #<backoff> = #<_ini[VERSA_TOOLSETTER]BACKOFF_DIST>
+    o330 endif
+
+    G53 G0 Z[#<_ini[VERSA_TOOLSETTER]Z_MAX_CLEAR>]
+    G53 G0 X[#<_ini[VERSA_TOOLSETTER]X>] Y[#<_ini[VERSA_TOOLSETTER]Y>]
+    G53 G0 Z[#<_ini[VERSA_TOOLSETTER]Z>]
+
+    G91
+    F[#<search_vel>]
+    G38.2 Z-[#<_ini[VERSA_TOOLSETTER]MAXPROBE>]
+    o510 if [#5070 EQ 0]
+        G90
+        G53 G0 Z[#<_ini[VERSA_TOOLSETTER]Z_MAX_CLEAR>]
+        (ABORT, Toolsetter probe did not trigger on initial search)
+    o510 endif
+
+    G0 Z[#<backoff>]
+    F[#<probe_vel>]
+    G38.2 Z-[#<backoff> * 1.5]
+    o520 if [#5070 EQ 0]
+        G90
+        G53 G0 Z[#<_ini[VERSA_TOOLSETTER]Z_MAX_CLEAR>]
+        (ABORT, Toolsetter probe did not trigger on slow pass)
+    o520 endif
+
+    G90
+    #<z_machine> = [#[5203 + #5220 * 20] + [#5213 * #5210] + #5063]
+    G10 L1 P#<_current_tool> Z[#<z_machine>]
+    G43
+    G53 G0 Z[#<_ini[VERSA_TOOLSETTER]Z_MAX_CLEAR>]
+    (MSG, Tool length measured and stored in tool table)
+o<measure_tool> endsub [1]
+M2

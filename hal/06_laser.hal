@@ -1,0 +1,10 @@
+# =============================================================================
+# Laser PWM & SSR Enable Output
+# =============================================================================
+
+setp [HMOT](CARD0).pwmgen.00.output-type 1
+setp [HMOT](CARD0).pwmgen.00.scale       100
+setp [HMOT](CARD0).pwmgen.pwm_frequency  5000
+
+net laser-enable <= halui.machine.is-on   => [HMOT](CARD0).pwmgen.00.enable [HMOT](CARD0).ssr.00.out-04
+net laser-pwm    <= motion.analog-out-00  => [HMOT](CARD0).pwmgen.00.value

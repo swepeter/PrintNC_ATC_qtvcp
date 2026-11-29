@@ -1,0 +1,198 @@
+o<tool_pocket_get_coordinates> sub
+    #<pocket_number> = #1
+
+    #<_rack_pocket_type> = 0
+    #<_rack_pocket_measured> = 1
+    #<_z_pre_pickup> = [#<_ini[rack_tc]z_pre_pickup>]
+
+    o50 if [#<pocket_number> EQ 1]
+        #<_rack_pocket_x> = [#<_ini[pocket_1]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_1]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_1]z>]
+        o1001 if [EXISTS[#<_ini[pocket_1]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_1]type>]
+        o1001 endif
+        o1101 if [EXISTS[#<_ini[pocket_1]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_1]z_pre_pickup>]
+        o1101 endif
+
+    o50 elseif [#<pocket_number> EQ 2]
+        #<_rack_pocket_x> = [#<_ini[pocket_2]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_2]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_2]z>]
+        o1002 if [EXISTS[#<_ini[pocket_2]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_2]type>]
+        o1002 endif
+        o1102 if [EXISTS[#<_ini[pocket_2]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_2]z_pre_pickup>]
+        o1102 endif
+
+    o50 elseif [#<pocket_number> EQ 3]
+        #<_rack_pocket_x> = [#<_ini[pocket_3]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_3]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_3]z>]
+        o1003 if [EXISTS[#<_ini[pocket_3]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_3]type>]
+        o1003 endif
+        o1103 if [EXISTS[#<_ini[pocket_3]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_3]z_pre_pickup>]
+        o1103 endif
+
+    o50 elseif [#<pocket_number> EQ 4]
+        #<_rack_pocket_x> = [#<_ini[pocket_4]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_4]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_4]z>]
+        o1004 if [EXISTS[#<_ini[pocket_4]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_4]type>]
+        o1004 endif
+        o1104 if [EXISTS[#<_ini[pocket_4]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_4]z_pre_pickup>]
+        o1104 endif
+
+    o50 elseif [#<pocket_number> EQ 5]
+        #<_rack_pocket_x> = [#<_ini[pocket_5]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_5]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_5]z>]
+        o1005 if [EXISTS[#<_ini[pocket_5]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_5]type>]
+        o1005 endif
+        o1105 if [EXISTS[#<_ini[pocket_5]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_5]z_pre_pickup>]
+        o1105 endif
+
+    o50 elseif [#<pocket_number> EQ 6]
+        #<_rack_pocket_x> = [#<_ini[pocket_6]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_6]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_6]z>]
+        o1006 if [EXISTS[#<_ini[pocket_6]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_6]type>]
+        o1006 endif
+        o1106 if [EXISTS[#<_ini[pocket_6]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_6]z_pre_pickup>]
+        o1106 endif
+
+    o50 elseif [#<pocket_number> EQ 7]
+        #<_rack_pocket_x> = [#<_ini[pocket_7]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_7]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_7]z>]
+        o1007 if [EXISTS[#<_ini[pocket_7]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_7]type>]
+        o1007 endif
+        o1107 if [EXISTS[#<_ini[pocket_7]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_7]z_pre_pickup>]
+        o1107 endif
+
+    o50 elseif [#<pocket_number> EQ 8]
+        #<_rack_pocket_x> = [#<_ini[pocket_8]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_8]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_8]z>]
+        o1008 if [EXISTS[#<_ini[pocket_8]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_8]type>]
+        o1008 endif
+        o1108 if [EXISTS[#<_ini[pocket_8]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_8]z_pre_pickup>]
+        o1108 endif
+
+    o50 elseif [#<pocket_number> EQ 9]
+        #<_rack_pocket_x> = [#<_ini[pocket_9]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_9]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_9]z>]
+        o1009 if [EXISTS[#<_ini[pocket_9]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_9]type>]
+        o1009 endif
+        o1109 if [EXISTS[#<_ini[pocket_9]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_9]z_pre_pickup>]
+        o1109 endif
+
+    o50 elseif [#<pocket_number> EQ 10]
+        #<_rack_pocket_x> = [#<_ini[pocket_10]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_10]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_10]z>]
+        o1010 if [EXISTS[#<_ini[pocket_10]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_10]type>]
+        o1010 endif
+        o1110 if [EXISTS[#<_ini[pocket_10]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_10]z_pre_pickup>]
+        o1110 endif
+
+    o50 elseif [#<pocket_number> EQ 11]
+        #<_rack_pocket_x> = [#<_ini[pocket_11]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_11]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_11]z>]
+        o1011 if [EXISTS[#<_ini[pocket_11]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_11]type>]
+        o1011 endif
+        o1111 if [EXISTS[#<_ini[pocket_11]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_11]z_pre_pickup>]
+        o1111 endif
+
+    o50 elseif [#<pocket_number> EQ 20]
+        #<_rack_pocket_x> = [#<_ini[pocket_20]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_20]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_20]z>]
+        o1020 if [EXISTS[#<_ini[pocket_20]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_20]type>]
+        o1020 endif
+        o1120 if [EXISTS[#<_ini[pocket_20]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_20]z_pre_pickup>]
+        o1120 endif
+
+    o50 elseif [#<pocket_number> EQ 21]
+        #<_rack_pocket_x> = [#<_ini[pocket_21]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_21]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_21]z>]
+        o1021 if [EXISTS[#<_ini[pocket_21]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_21]type>]
+        o1021 endif
+        o1121 if [EXISTS[#<_ini[pocket_21]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_21]z_pre_pickup>]
+        o1121 endif
+
+    o50 elseif [#<pocket_number> EQ 22]
+        #<_rack_pocket_x> = [#<_ini[pocket_22]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_22]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_22]z>]
+        o1022 if [EXISTS[#<_ini[pocket_22]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_22]type>]
+        o1022 endif
+        o1122 if [EXISTS[#<_ini[pocket_22]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_22]z_pre_pickup>]
+        o1122 endif
+
+    o50 elseif [#<pocket_number> EQ 23]
+        #<_rack_pocket_x> = [#<_ini[pocket_23]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_23]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_23]z>]
+        o1023 if [EXISTS[#<_ini[pocket_23]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_23]type>]
+        o1023 endif
+        o1123 if [EXISTS[#<_ini[pocket_23]z_pre_pickup>]]
+            #<_z_pre_pickup> = [#<_ini[pocket_23]z_pre_pickup>]
+        o1123 endif
+
+    o50 elseif [#<pocket_number> EQ 98]
+        #<_rack_pocket_x> = [#<_ini[pocket_98]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_98]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_98]z>]
+        o1098 if [EXISTS[#<_ini[pocket_98]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_98]type>]
+        o1098 endif
+
+    o50 elseif [#<pocket_number> EQ 99]
+        #<_rack_pocket_x> = [#<_ini[pocket_99]x>]
+        #<_rack_pocket_y> = [#<_ini[pocket_99]y>]
+        #<_rack_pocket_z> = [#<_ini[pocket_99]z>]
+        o1099 if [EXISTS[#<_ini[pocket_99]type>]]
+            #<_rack_pocket_type> = [#<_ini[pocket_99]type>]
+        o1099 endif
+
+    o50 else
+        (DEBUG, Pocket number #<pocket_number> is not configured)
+        o50 return [-1]
+    o50 endif
+
+    o60 if [#<_rack_pocket_type> GE 16]
+        #<_rack_pocket_measured> = 0
+    o60 endif
+o<tool_pocket_get_coordinates> endsub [1]
+M2

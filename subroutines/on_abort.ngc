@@ -1,0 +1,24 @@
+o<on_abort> sub
+    M5
+    M65 P#<_ini[pins]spindle_release>
+    M65 P#<_ini[pins]spindle_lock>
+    M65 P#<_ini[pins]spindle_clean>
+    M65 P04
+    M65 P05
+    G90
+    G40
+    G49
+
+    o100 if [#1 EQ 5]
+        (Machine ON)
+    o100 elseif [#1 EQ 6]
+        (Machine OFF)
+    o100 elseif [#1 EQ 7]
+        (E-Stopped)
+    o100 elseif [#1 EQ 8]
+        (MSG, Aborted — spindle & ATC solenoids turned OFF)
+    o100 else
+        (DEBUG, Abort code: [#1])
+    o100 endif
+o<on_abort> endsub
+M2

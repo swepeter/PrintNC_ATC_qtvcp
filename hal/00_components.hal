@@ -1,0 +1,60 @@
+# =============================================================================
+# Centralized Real-Time Component Loading & Servo-Thread Ordering
+# =============================================================================
+
+loadrt [KINS]KINEMATICS
+loadrt [EMCMOT]EMCMOT servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS num_spindles=[EMCMOT]MAX_SPINDLES num_dio=32 num_aio=16
+loadrt hostmot2
+loadrt hm2_eth board_ip="10.10.10.10" config=" num_encoders=1 num_pwmgens=1 num_stepgens=5 sserial_port_0=00xxxx"
+
+# Axis PID controllers
+loadrt pid names=pid.x,pid.y,pid.y2,pid.z,pid.a
+
+# Spindle VFD scaling, control mux, filtering, and at-speed detection
+loadrt abs names=abs-spindle-fb
+loadrt lowpass names=lowpass-spindle
+loadrt mult2 names=mult-vfd-cmd,mult-vfd-fb
+loadrt mux4 names=mux-vfd-ctrl
+loadrt near names=near-spindle-speed
+
+# Smart probe filtering, tool-based routing, and spindle safety interlock
+loadrt debounce cfg=2
+loadrt conv_s32_float names=conv-toolnum
+loadrt wcomp names=wcomp-t1
+loadrt not names=not-spindle-on,not-tool-t1
+loadrt and2 names=and-spindle-fwd,and-spindle-rev,and-probe3d,and-toolsetter,and-probe-safe
+loadrt or2 names=or-probe3d-en,or-probes,or-spindle-inhibit
+
+# Servo thread execution order: read -> probes -> motion -> PID -> spindle -> write
+addf hm2_7i96.0.read          servo-thread
+addf debounce.0               servo-thread
+addf conv-toolnum             servo-thread
+addf wcomp-t1                 servo-thread
+addf not-spindle-on           servo-thread
+addf not-tool-t1              servo-thread
+addf or-probe3d-en            servo-thread
+addf and-probe3d              servo-thread
+addf and-toolsetter           servo-thread
+addf or-probes                servo-thread
+addf and-probe-safe           servo-thread
+
+addf motion-command-handler   servo-thread
+addf motion-controller        servo-thread
+
+addf pid.x.do-pid-calcs       servo-thread
+addf pid.y.do-pid-calcs       servo-thread
+addf pid.y2.do-pid-calcs      servo-thread
+addf pid.z.do-pid-calcs       servo-thread
+addf pid.a.do-pid-calcs       servo-thread
+
+addf and-spindle-fwd          servo-thread
+addf and-spindle-rev          servo-thread
+addf mux-vfd-ctrl             servo-thread
+addf mult-vfd-cmd             servo-thread
+addf mult-vfd-fb              servo-thread
+addf lowpass-spindle          servo-thread
+addf abs-spindle-fb           servo-thread
+addf near-spindle-speed       servo-thread
+addf or-spindle-inhibit       servo-thread
+
+addf hm2_7i96.0.write         servo-thread

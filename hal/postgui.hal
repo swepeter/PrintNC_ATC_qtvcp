@@ -1,0 +1,18 @@
+# =============================================================================
+# QtVCP / QtDragon HD Post-GUI HAL Connections
+# =============================================================================
+
+# Combine QtDragon pause spindle-inhibit with T1 3D-probe safety interlock
+net gui-spindle-inhibit <= qtdragon.spindle-inhibit => or-spindle-inhibit.in1
+net spindle-inhibit     <= or-spindle-inhibit.out   => spindle.0.inhibit
+
+# YL620 VFD fault & Modbus communication error counters in QtDragon HD
+net vfd-err-code  <= YL620.R_ErrCode.00.int    => qtdragon.spindle-fault
+net vfd-mb-errors <= YL620.W_Control.num_errors => qtdragon.spindle-modbus-errors-u32
+
+# External Z offsets for QtDragon HD spindle auto-lift on pause (1 count = 1 mm)
+setp axis.z.eoffset-enable 1
+setp axis.z.eoffset-scale  1.0
+net eoffset-clear <= qtdragon.eoffset-clear         => axis.z.eoffset-clear
+net eoffset-count <= qtdragon.eoffset-spindle-count => axis.z.eoffset-counts
+net eoffset-val   <= axis.z.eoffset                 => qtdragon.eoffset-value

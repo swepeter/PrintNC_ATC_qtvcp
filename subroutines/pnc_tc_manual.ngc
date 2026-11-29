@@ -1,0 +1,21 @@
+o<pnc_tc_manual> sub
+    M5
+    (MSG, Manual tool release — remove tool from spindle)
+    o100 do
+        G4 P2
+        M64 P#<_ini[pins]spindle_release>
+        M64 P#<_ini[pins]spindle_clean>
+        G4 P4
+        M65 P#<_ini[pins]spindle_release>
+        M65 P#<_ini[pins]spindle_clean>
+        M66 P1 L0
+    o100 while [#5399 EQ 1]
+
+    M64 P#<_ini[pins]spindle_clean>
+    G4 P2
+    M65 P#<_ini[pins]spindle_clean>
+    M64 P#<_ini[pins]spindle_lock>
+    G4 P0.5
+    M65 P#<_ini[pins]spindle_lock>
+o<pnc_tc_manual> endsub [1]
+M2

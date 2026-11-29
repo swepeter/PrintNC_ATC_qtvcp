@@ -1,0 +1,42 @@
+# =============================================================================
+# Smart Probe Filtering, Tool-Based Routing & Spindle Safety Interlock
+# =============================================================================
+# - 5 ms debounce filter eliminates EMI spikes on both inputs.
+# - When T1 (3D touch probe) is active (0.5 < tool-number < 1.5):
+#     * 3D probe (gpio.005.in_not) feeds motion.probe-input
+#     * Toolsetter (gpio.004.in_not) is ignored
+#     * Spindle start is inhibited via spindle.0.inhibit (see postgui.hal)
+# - When any other tool (T0, T2..T31) is active:
+#     * Toolsetter feeds motion.probe-input
+#     * Unplugged 3D probe is ignored unless forced via M64 P5
+# - Probe input is always muted whenever spindle.0.on is TRUE.
+
+setp debounce.0.delay 5
+
+# Debounced raw probe inputs
+net length-raw       <= [HMOT](CARD0).gpio.004.in_not => debounce.0.0.in
+net length-debounced <= debounce.0.0.out              => and-toolsetter.in0
+
+net probe3d-raw       <= [HMOT](CARD0).gpio.005.in_not => debounce.0.1.in
+net probe3d-debounced <= debounce.0.1.out              => and-probe3d.in0 motion.digital-in-00
+
+# Detect T1 (3D probe)
+net current-tool-s32   <= iocontrol.0.tool-number => conv-toolnum.in
+net current-tool-float <= conv-toolnum.out        => wcomp-t1.in
+setp wcomp-t1.min 0.5
+setp wcomp-t1.max 1.5
+
+net tool-is-3dprobe     <= wcomp-t1.out    => not-tool-t1.in or-probe3d-en.in0 or-spindle-inhibit.in0
+net tool-is-not-3dprobe <= not-tool-t1.out => and-toolsetter.in1
+
+# Gate 3D probe (T1 loaded OR M64 P5 manual override) and toolsetter (not T1)
+net probe3d-manual-en <= motion.digital-out-05 => or-probe3d-en.in1
+net probe3d-enable    <= or-probe3d-en.out     => and-probe3d.in1
+net probe3d-gated     <= and-probe3d.out       => or-probes.in1
+net toolsetter-gated  <= and-toolsetter.out    => or-probes.in0
+
+# Combine and mute whenever spindle is running
+net probe-combined <= or-probes.out      => and-probe-safe.in0
+net spindle-on                           => not-spindle-on.in
+net spindle-is-off <= not-spindle-on.out => and-probe-safe.in1
+net probe-active   <= and-probe-safe.out => motion.probe-input

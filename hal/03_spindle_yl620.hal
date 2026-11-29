@@ -1,0 +1,39 @@
+# =============================================================================
+# Yalang YL620 VFD via Modbus RS485 (mb2hal)
+# =============================================================================
+# Note: User must belong to dialout group (sudo usermod -a -G dialout $USER).
+# YL620 registers scale frequency in 0.1 Hz units (24000 RPM = 400.0 Hz = 4000).
+
+loadusr -Wn YL620 mb2hal config=YL620.ini
+
+# Commanded RPM -> 0.1 Hz setpoint (1/6 = 0.16666666666)
+setp mult-vfd-cmd.in0 0.16666666666
+net spindle-cmd-rpm-abs <= spindle.0.speed-out-abs => mult-vfd-cmd.in1
+net vfd-setpoint        <= mult-vfd-cmd.out        => YL620.W_SetFreq.00
+
+# Run/stop and direction control (mux4: 1=stop, 18=forward, 34=reverse, 128=reset)
+net spindle-on  <= spindle.0.on      => and-spindle-fwd.in0 and-spindle-rev.in0
+net spindle-fwd <= spindle.0.forward => and-spindle-fwd.in1
+net spindle-rev <= spindle.0.reverse => and-spindle-rev.in1
+
+net vfd-run-fwd <= and-spindle-fwd.out => mux-vfd-ctrl.sel0
+net vfd-run-rev <= and-spindle-rev.out => mux-vfd-ctrl.sel1
+
+setp mux-vfd-ctrl.in0 1
+setp mux-vfd-ctrl.in1 18
+setp mux-vfd-ctrl.in2 34
+setp mux-vfd-ctrl.in3 128
+net vfd-control <= mux-vfd-ctrl.out => YL620.W_Control.00
+
+# Actual frequency feedback (0.1 Hz -> RPS) and spindle-at-speed detection
+setp mult-vfd-fb.in0 0.1
+net vfd-actual-freq     <= YL620.R_ActualFreq.00.float => mult-vfd-fb.in1
+setp lowpass-spindle.gain 0.2
+net spindle-fb-rps-raw  <= mult-vfd-fb.out             => lowpass-spindle.in
+net spindle-fb-rps      <= lowpass-spindle.out         => spindle.0.speed-in abs-spindle-fb.in
+net spindle-fb-rps-abs  <= abs-spindle-fb.out          => near-spindle-speed.in1
+net spindle-cmd-rps-abs <= spindle.0.speed-out-rps-abs => near-spindle-speed.in2
+
+setp near-spindle-speed.scale      1.05
+setp near-spindle-speed.difference 5.0
+net spindle-at-speed <= near-spindle-speed.out => spindle.0.at-speed

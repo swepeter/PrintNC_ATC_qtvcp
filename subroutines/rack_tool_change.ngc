@@ -1,0 +1,127 @@
+o<rack_tool_change> sub
+    #<tool> = #<selected_tool>
+    #<pocket> = #<_selected_pocket>
+    #<local_start_x> = #<_x>
+    #<local_start_y> = #<_y>
+    #<local_start_z> = #<_z>
+
+    ; Only execute in milltask interpreter (skip UI preview)
+    o100 if [#<_task> EQ 0]
+        o100 return [999]
+    o100 endif
+
+    ; Require metric machine & G21 active
+    o110 if [[#<_metric_machine> EQ 0] OR [#<_imperial> NE 0]]
+        (MSG, Tool change error: machine must be in metric G21 mode)
+        o110 return [-3]
+    o110 endif
+
+    ; Ensure spindle is stopped before any ATC move
+    M5
+    G90
+    G40
+
+    ; Unload only (T0 M6)
+    o180 if [#<tool> EQ 0]
+        o185 if [#<_current_pocket> GT 0]
+            o<tool_drop> call [#<_current_pocket>]
+            o186 if [#<_value> LE 0]
+                o186 return [-1]
+            o186 endif
+        o185 endif
+        G49
+        M6
+        G53 G0 Z[#<_ini[VERSA_TOOLSETTER]Z_MAX_CLEAR>]
+        G0 X[#<local_start_x>] Y[#<local_start_y>]
+        o180 return [1]
+    o180 endif
+
+    ; Validate target pocket before moving
+    o<tool_pocket_get_coordinates> call [#<_selected_pocket>]
+    o181 if [#<_value> LE 0]
+        (MSG, Invalid pocket configuration for selected tool)
+        o181 return [-1]
+    o181 endif
+
+    ; Physical tool swap when changing to a different tool
+    o200 if [#<_current_tool> NE #<tool>]
+        o210 if [#<_current_pocket> GT 0]
+            o<tool_drop> call [#<_current_pocket>]
+            o211 if [#<_value> LE 0]
+                o211 return [-1]
+            o211 endif
+        o210 endif
+
+        o<tool_pickup> call [#<_selected_pocket>]
+        o212 if [#<_value> LE 0]
+            o212 return [-1]
+        o212 endif
+    o200 endif
+
+    ; Commit builtin M6 so iocontrol.0.tool-number updates (routes probes in HAL)
+    G49
+    M6
+
+    ; Always measure tool length on toolsetter (skip T1 3D probe / TYPE >= 16)
+    o300 if [[#<tool> NE 1] AND [#<_rack_pocket_measured> GT 0]]
+        o310 if [#<_hal[qtversaprobe.searchvel]> GT 0]
+            #<search_vel> = #<_hal[qtversaprobe.searchvel]>
+        o310 else
+            #<search_vel> = #<_ini[VERSA_TOOLSETTER]SEARCH_VEL>
+        o310 endif
+
+        o320 if [#<_hal[qtversaprobe.probevel]> GT 0]
+            #<probe_vel> = #<_hal[qtversaprobe.probevel]>
+        o320 else
+            #<probe_vel> = #<_ini[VERSA_TOOLSETTER]PROBE_VEL>
+        o320 endif
+
+        o330 if [#<_hal[qtversaprobe.backoffdist]> GT 0]
+            #<backoff> = #<_hal[qtversaprobe.backoffdist]>
+        o330 else
+            #<backoff> = #<_ini[VERSA_TOOLSETTER]BACKOFF_DIST>
+        o330 endif
+
+        o400 if [#<search_vel> LE 0]
+            (MSG, Search velocity <= 0)
+            o400 return [-1]
+        o400 endif
+        o410 if [[#<probe_vel> LE 0] OR [#<backoff> LE 0]]
+            (MSG, Probe velocity or backoff distance <= 0)
+            o410 return [-2]
+        o410 endif
+
+        G53 G0 Z[#<_ini[VERSA_TOOLSETTER]Z_MAX_CLEAR>]
+        G53 G0 X[#<_ini[VERSA_TOOLSETTER]X>] Y[#<_ini[VERSA_TOOLSETTER]Y>]
+        G53 G0 Z[#<_ini[VERSA_TOOLSETTER]Z>]
+
+        G91
+        F[#<search_vel>]
+        G38.2 Z-[#<_ini[VERSA_TOOLSETTER]MAXPROBE>]
+        o510 if [#5070 EQ 0]
+            G90
+            G53 G0 Z[#<_ini[VERSA_TOOLSETTER]Z_MAX_CLEAR>]
+            o510 return [-3]
+        o510 endif
+
+        G0 Z[#<backoff>]
+        F[#<probe_vel>]
+        G38.2 Z-[#<backoff> * 1.5]
+        o520 if [#5070 EQ 0]
+            G90
+            G53 G0 Z[#<_ini[VERSA_TOOLSETTER]Z_MAX_CLEAR>]
+            o520 return [-3]
+        o520 endif
+
+        G90
+
+        ; Convert #5063 to absolute G53 machine Z (independent of G54 Z zero)
+        #<z_machine> = [#[5203 + #5220 * 20] + [#5213 * #5210] + #5063]
+        G10 L1 P#<tool> Z[#<z_machine>]
+    o300 endif
+
+    G43
+    G53 G0 Z[#<_ini[VERSA_TOOLSETTER]Z_MAX_CLEAR>]
+    G0 X[#<local_start_x>] Y[#<local_start_y>]
+o<rack_tool_change> endsub [1]
+M2

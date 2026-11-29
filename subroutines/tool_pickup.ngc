@@ -1,0 +1,78 @@
+o<tool_pickup> sub
+    #<pocket_number> = #1
+    M5
+
+    o<tool_pocket_get_coordinates> call [#<pocket_number>]
+    o100 if [#<_value> LE 0]
+        (MSG, Invalid pocket configuration for tool pickup)
+        o100 return [-1]
+    o100 endif
+
+    o200 if [#<_rack_pocket_type> EQ 0]
+        o<rack_pickup_simple> call [#<_rack_pocket_x>] [#<_rack_pocket_y>] [#<_rack_pocket_z>]
+        #<result> = [#<_value>]
+    o200 elseif [[#<_rack_pocket_type> EQ 1] OR [#<_rack_pocket_type> EQ 17]]
+        o<rack_pickup_handtool> call [#<_rack_pocket_x>] [#<_rack_pocket_y>] [#<_rack_pocket_z>]
+        #<result> = [#<_value>]
+    o200 else
+        (MSG, Unsupported pocket TYPE)
+        o200 return [-1]
+    o200 endif
+
+    o210 if [#<result> LE 0]
+        (MSG, Error during tool pickup)
+        o210 return [-1]
+    o210 endif
+o<tool_pickup> endsub [1]
+
+o<rack_pickup_simple> sub
+    #<post_x> = #1
+    #<post_y> = #2
+    #<pre_drop_y> = [#2 + 50]
+    #<post_z> = #3
+
+    #<z_pre_pickup> = [#<post_z> + #<_z_pre_pickup>]
+    #<z_pickup> = [#<post_z> + #<_ini[rack_tc]z_pickup>]
+
+    G53 G0 Z#<_ini[rack_tc]z_safe>
+    G53 G0 Y#<post_y>
+    G53 G0 X#<post_x>
+    G53 G0 Z#<_ini[rack_tc]z_spindle_safe>
+
+    o<spindle_tool_pickup> call [#<z_pre_pickup>] [#<z_pickup>]
+
+    G53 G0 Z#<z_pre_pickup>
+    G53 G0 Y#<pre_drop_y>
+    G53 G0 Z#<_ini[rack_tc]z_safe>
+o<rack_pickup_simple> endsub [1]
+
+o<rack_pickup_handtool> sub
+    #<post_x> = #1
+    #<post_y> = #2
+    #<post_z> = #3
+
+    G53 G0 Z#<_ini[rack_tc]z_safe>
+    G53 G0 Y#<post_y>
+    G53 G0 X#<post_x>
+    G4 P2
+
+    o<spindle_tool_pickup> call [#<post_z>] [#<post_z>]
+    G53 G0 Z#<_ini[rack_tc]z_safe>
+o<rack_pickup_handtool> endsub [1]
+
+o<spindle_tool_pickup> sub
+    #<z_pre_pickup> = #1
+    #<z_pickup> = #2
+
+    G53 G0 Z#<z_pre_pickup>
+    M64 P#<_ini[pins]spindle_clean>
+    G4 P0.1
+    M64 P#<_ini[pins]spindle_release>
+    G4 P0.4
+    G53 G1 Z#<z_pickup> F600
+    G4 P1
+    M65 P#<_ini[pins]spindle_release>
+    M65 P#<_ini[pins]spindle_clean>
+    G4 P1
+o<spindle_tool_pickup> endsub [1]
+M2

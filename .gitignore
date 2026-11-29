@@ -1,0 +1,14 @@
+*.var
+*.var.bak
+*.log
+*.pref
+*.prefbak
+*.expanded
+position.txt
+mdi_history.dat
+__pycache__/
+*.pyc
+.goutputstream*
+autosave.halscope
+halshow.preferences
+*.bak
