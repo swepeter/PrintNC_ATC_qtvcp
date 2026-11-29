@@ -5,6 +5,8 @@ o<on_abort> sub
     M65 P#<_ini[pins]spindle_clean>
     M65 P04
     M65 P05
+    M65 P06
+    M68 E1 Q0
     G90
     G40
     G49

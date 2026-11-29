@@ -24,7 +24,7 @@ o<rack_tool_change> sub
     ; Unload only (T0 M6)
     o180 if [#<tool> EQ 0]
         o185 if [#<_current_pocket> GT 0]
-            o<tool_drop> call [#<_current_pocket>]
+            o<tool_drop> call [#<_current_pocket>] [#<_current_tool>]
             o186 if [#<_value> LE 0]
                 o186 return [-1]
             o186 endif
@@ -46,13 +46,13 @@ o<rack_tool_change> sub
     ; Physical tool swap when changing to a different tool
     o200 if [#<_current_tool> NE #<tool>]
         o210 if [#<_current_pocket> GT 0]
-            o<tool_drop> call [#<_current_pocket>]
+            o<tool_drop> call [#<_current_pocket>] [#<_current_tool>]
             o211 if [#<_value> LE 0]
                 o211 return [-1]
             o211 endif
         o210 endif
 
-        o<tool_pickup> call [#<_selected_pocket>]
+        o<tool_pickup> call [#<_selected_pocket>] [#<tool>]
         o212 if [#<_value> LE 0]
             o212 return [-1]
         o212 endif

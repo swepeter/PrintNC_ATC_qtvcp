@@ -95,3 +95,13 @@ linuxcnc ~/linuxcnc/configs/PrintNC_ATC_qtvcp/PrintNC_qtvcp.ini
 2. **Probes in HAL / QtDragon:** With `T0`, tap the toolsetter and verify probe LED lights up in QtDragon. Run `M61 Q1` (without spindle running), trigger the 3D probe, and verify both probe LED and spindle inhibit work. Run `M61 Q0` afterward.
 3. **VFD Check (`YL620`):** With spindle empty (`T0`), command `M3 S6000` -> verify forward rotation, RPM readout updates, and `M5` stops the VFD cleanly. *(Note: `spindle.0.at-speed` uses `near` against `YL620.R_ActualFreq`; if the VFD breaker is powered off while dry-running G-code with `M3 S...`, `G1` moves will wait for spindle-at-speed.)*
 4. **ATC Dry Test (No Tools):** Verify `[VERSA_TOOLSETTER]` (`Z = -10.0` start, `MAXPROBE = 125.0`), then test `T2 M6` with empty spindle and finger ready on E-stop to confirm safe Z clearance, drop/pickup path, and toolsetter approach before running live tools.
+
+---
+
+## Manual Hand-Tool Change Flow (`P98` / `P99`)
+
+Tools assigned to `P98` (`TYPE = 1`, measured) or `P99` (`TYPE = 17`, e.g. `T1` 3D probe) do not reside in the rack and trigger QtDragon HD's built-in `ToolDialog` via `subroutines/handtool_confirm.ngc` (`hal/postgui.hal` connects `motion.analog-out-01`, `motion.digital-out-06`, and `motion.digital-in-03` to `hal_manualtoolchange.{number,change,changed}`):
+
+1. **Drop old hand tool (`rack_drop_handtool`):** Moves to `X=217, Y=8, Z=-10`, prompts with **OK** before opening the drawbar for `[RACK_TC]HANDTOOL_OPEN_TIME` (`5.0` s), then checks `ATC_tool_in` (`M66 P1 L0`) and loops with a prompt if the tool is still detected.
+2. **Load new hand tool (`rack_pickup_handtool`):** Moves to `X=217, Y=8, Z=-10`, displays tool number + comment from `tool.tbl` with **OK**, opens drawbar for `HANDTOOL_OPEN_TIME` (`5.0` s), locks (`SPINDLE_LOCK` 0.5 s), pauses 2 s for hands clear, and checks `ATC_tool_in` (prompting **OK** if no tool is detected before retracting).
+3. Automatic rack pockets (`P1`–`P23`, `TYPE = 0`) run without prompts as before.

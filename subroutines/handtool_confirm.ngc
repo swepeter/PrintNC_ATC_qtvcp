@@ -1,0 +1,21 @@
+o<handtool_confirm> sub
+    ; Interactive OK confirmation via QtDragon HD's built-in ToolDialog.
+    ; #1 = tool number to display (matches tool.tbl comment).
+    #<dlg_tool> = #1
+
+    M65 P6
+    M66 P3 L4 Q5
+    M68 E1 Q#<dlg_tool>
+    G4 P0.1
+    M64 P6
+    M66 P3 L3 Q3600
+    #<ack> = #5399
+    M65 P6
+    M66 P3 L4 Q5
+
+    o100 if [#<ack> LT 0]
+        (MSG, Handbyte: Tidsgräns nådd för OK-bekräftelse)
+        o100 return [-1]
+    o100 endif
+o<handtool_confirm> endsub [1]
+M2

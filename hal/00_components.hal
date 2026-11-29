@@ -20,6 +20,7 @@ loadrt near names=near-spindle-speed
 # Smart probe filtering, tool-based routing, and spindle safety interlock
 loadrt debounce cfg=2
 loadrt conv_s32_float names=conv-toolnum
+loadrt conv_float_s32 names=conv-dlg-toolnum
 loadrt wcomp names=wcomp-t1
 loadrt not names=not-spindle-on,not-tool-t1
 loadrt and2 names=and-spindle-fwd,and-spindle-rev,and-probe3d,and-toolsetter,and-probe-safe
@@ -40,6 +41,7 @@ addf and-probe-safe           servo-thread
 
 addf motion-command-handler   servo-thread
 addf motion-controller        servo-thread
+addf conv-dlg-toolnum         servo-thread
 
 addf pid.x.do-pid-calcs       servo-thread
 addf pid.y.do-pid-calcs       servo-thread

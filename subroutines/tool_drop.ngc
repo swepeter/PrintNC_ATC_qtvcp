@@ -1,5 +1,6 @@
 o<tool_drop> sub
     #<pocket_number> = #1
+    #<tool_number> = #2
     M5
 
     o<tool_pocket_get_coordinates> call [#<pocket_number>]
@@ -12,7 +13,7 @@ o<tool_drop> sub
         o<rack_drop_simple> call [#<_rack_pocket_x>] [#<_rack_pocket_y>] [#<_rack_pocket_z>]
         #<result> = [#<_value>]
     o200 elseif [[#<_rack_pocket_type> EQ 1] OR [#<_rack_pocket_type> EQ 17]]
-        o<rack_drop_handtool> call [#<_rack_pocket_x>] [#<_rack_pocket_y>] [#<_rack_pocket_z>]
+        o<rack_drop_handtool> call [#<_rack_pocket_x>] [#<_rack_pocket_y>] [#<_rack_pocket_z>] [#<tool_number>]
         #<result> = [#<_value>]
     o200 else
         (MSG, Unsupported pocket TYPE)
@@ -49,14 +50,32 @@ o<rack_drop_handtool> sub
     #<post_x> = #1
     #<post_y> = #2
     #<post_z> = #3
+    #<tool_number> = #4
 
     G53 G0 Z#<_ini[rack_tc]z_safe>
     G53 G0 Y#<post_y>
     G53 G0 X#<post_x>
     G53 G0 Z#<post_z>
-    G4 P2
 
-    o<spindle_tool_drop> call [#<post_z>] [#<_ini[rack_tc]z_safe>] [#<post_y>]
+    o300 do
+        (MSG, HANDBYTE UR: Håll i verktyg T#<tool_number> och tryck OK för att släppa dragstången i 5 sek)
+        o<handtool_confirm> call [#<tool_number>]
+        o310 if [#<_value> LE 0]
+            o310 return [-1]
+        o310 endif
+
+        M64 P#<_ini[pins]spindle_release>
+        M64 P#<_ini[pins]spindle_clean>
+        G4 P#<_ini[rack_tc]handtool_open_time>
+        M65 P#<_ini[pins]spindle_release>
+        M65 P#<_ini[pins]spindle_clean>
+        G4 P0.5
+
+        M66 P1 L0
+        o320 if [#5399 EQ 1]
+            (MSG, Verktyget känns fortfarande av i spindeln — håll i det och tryck OK för att släppa igen)
+        o320 endif
+    o300 while [#5399 EQ 1]
 o<rack_drop_handtool> endsub [1]
 
 o<spindle_tool_drop> sub

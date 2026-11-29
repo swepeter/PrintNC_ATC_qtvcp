@@ -16,3 +16,10 @@ setp axis.z.eoffset-scale  1.0
 net eoffset-clear <= qtdragon.eoffset-clear         => axis.z.eoffset-clear
 net eoffset-count <= qtdragon.eoffset-spindle-count => axis.z.eoffset-counts
 net eoffset-val   <= axis.z.eoffset                 => qtdragon.eoffset-value
+
+# Manual hand-tool change confirmation dialog (QtDragon HD integrated ToolDialog)
+# Triggered only for P98/P99 hand tools via subroutines/handtool_confirm.ngc
+net handtool-dlg-tool-f <= motion.analog-out-01       => conv-dlg-toolnum.in
+net handtool-dlg-tool-i <= conv-dlg-toolnum.out       => hal_manualtoolchange.number
+net handtool-dlg-req    <= motion.digital-out-06      => hal_manualtoolchange.change
+net handtool-dlg-ack    <= hal_manualtoolchange.changed => motion.digital-in-03
