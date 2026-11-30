@@ -94,7 +94,7 @@ linuxcnc ~/linuxcnc/configs/PrintNC_ATC_qtvcp/PrintNC_qtvcp.ini
 1. **Homing & Axes:** Release E-stop, power on machine, run Home All (`Z -> Y+Y2 -> X -> A`) and verify soft limits and jog directions.
 2. **Probes in HAL / QtDragon:** With `T0`, tap the toolsetter and verify probe LED lights up in QtDragon. Run `M61 Q1` (without spindle running), trigger the 3D probe, and verify both probe LED and spindle inhibit work. Run `M61 Q0` afterward.
 3. **VFD Check (`YL620`):** With spindle empty (`T0`), command `M3 S6000` -> verify forward rotation, RPM readout updates, and `M5` stops the VFD cleanly. *(Note: `spindle.0.at-speed` uses `near` against `YL620.R_ActualFreq`; if the VFD breaker is powered off while dry-running G-code with `M3 S...`, `G1` moves will wait for spindle-at-speed.)*
-4. **ATC Dry Test (No Tools):** Verify `[VERSA_TOOLSETTER]` (`Z = -10.0` start, `MAXPROBE = 125.0`), then test `T2 M6` with empty spindle and finger ready on E-stop to confirm safe Z clearance, drop/pickup path, and toolsetter approach before running live tools.
+4. **ATC Dry Test (No Tools):** Verify `[VERSA_TOOLSETTER]` (`X = 25.0`, `Y = 0.0`, top surface `25.0 mm` above wasteboard, `Z = -10.0` start, `MAXPROBE = 125.0`), then test `T2 M6` with empty spindle and finger ready on E-stop to confirm safe Z clearance, drop/pickup path, and toolsetter approach before running live tools.
 
 ---
 
